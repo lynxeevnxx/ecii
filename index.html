@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Eci ♥</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Great+Vibes&family=Cinzel:wght@400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            overflow: hidden;
+            background: #000000;
+            color: #fff;
+            cursor: none;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 1;
+            opacity: 0.8;
+        }
+
+        .cursor {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            border: 2px solid #ff1493;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s ease;
+            box-shadow: 0 0 30px #ff1493, inset 0 0 20px rgba(255, 20, 147, 0.3);
+            background: radial-gradient(circle, rgba(255, 20, 147, 0.1) 0%, transparent 70%);
+        }
+
+        .cursor::before {
+            content: '♥';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            color: #ff1493;
+            text-shadow: 0 0 10px #ff1493;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 2s ease forwards 0.5s;
+        }
+
+        .date {
+            font-size: 12px;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 25px;
+            text-shadow: 0 0 20px #ff1493, 0 0 40px #ff1493;
+            font-family: 'Cinzel', serif;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4rem;
+            font-weight: 400;
+            letter-spacing: 3px;
+            line-height: 1.4;
+            color: #ffffff;
+            text-shadow: 
+                0 0 10px #ffffff,
+                0 0 40px #ff1493,
+                0 0 60px #ff1493,
+                0 0 80px #ff1493;
+        }
+
+        .name {
+            display: block;
+            font-size: 6rem;
+            color: #ffffff;
+            text-shadow: 
+                0 0 10px #ffffff,
+                0 0 30px #ff1493,
+                0 0 60px #ff1493,
+                0 0 90px #ff1493,
+                0 0 120px #ff1493;
+            margin-top: 15px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .heart-decoration {
+            font-size: 2.5rem;
+            color: #ff1493;
+            text-shadow: 0 0 30px #ff1493, 0 0 60px #ff1493;
+            animation: heartbeat 1.5s ease-in-out infinite;
+            margin: 0 15px;
+            display: inline-block;
+        }
+
+        .bottom-panel {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            opacity: 0;
+            animation: fadeIn 2s ease forwards 1s;
+        }
+
+        .message-box {
+            max-width: 700px;
+            font-size: 18px;
+            line-height: 2;
+            text-align: center;
+            font-weight: 400;
+            font-style: italic;
+            color: #ffffff;
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 30px #ff1493,
+                0 0 50px #ff1493;
+            letter-spacing: 1px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 35px 45px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 2px solid #ff1493;
+            box-shadow: 
+                0 0 30px rgba(255, 20, 147, 0.5),
+                inset 0 0 30px rgba(255, 20, 147, 0.1);
+        }
+
+        .gallery-container {
+            position: fixed;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            opacity: 0;
+            animation: fadeIn 2s ease forwards 1.5s;
+            pointer-events: auto;
+        }
+
+        .gallery-item {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #ff1493;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            box-shadow: 
+                0 0 20px rgba(255, 20, 147, 0.6),
+                0 0 40px rgba(255, 20, 147, 0.3),
+                inset 0 0 20px rgba(255, 20, 147, 0.2);
+        }
+
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #ff1493, #ff69b4, #ff1493);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            animation: rotate 3s linear infinite;
+        }
+
+        .gallery-item:hover::before {
+            opacity: 1;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.15);
+            box-shadow: 
+                0 0 40px #ff1493,
+                0 0 60px #ff1493,
+                0 0 80px rgba(255, 20, 147, 0.5);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.9);
+            transition: filter 0.4s ease;
+        }
+
+        .gallery-item:hover img {
+            filter: brightness(1.1);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.97);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            max-width: 85%;
+            max-height: 85vh;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid #ff1493;
+            box-shadow: 
+                0 0 50px #ff1493,
+                0 0 100px rgba(255, 20, 147, 0.6),
+                inset 0 0 30px rgba(255, 20, 147, 0.2);
+        }
+
+        .modal-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            font-size: 50px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: 
+                0 0 20px #ff1493,
+                0 0 40px #ff1493;
+            font-weight: 300;
+        }
+
+        .close-modal:hover {
+            color: #ff1493;
+            transform: scale(1.2) rotate(90deg);
+            text-shadow: 
+                0 0 30px #ff1493,
+                0 0 60px #ff1493,
+                0 0 90px #ff1493;
+        }
+
+        .scene-info {
+            position: fixed;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 
+                0 0 15px #ff1493,
+                0 0 30px #ff1493;
+            animation: pulse 2s ease-in-out infinite;
+            font-family: 'Cinzel', serif;
+        }
+
+        .floating-hearts {
+            position: fixed;
+            width: 100%;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 25px;
+            color: #ff1493;
+            text-shadow: 0 0 20px #ff1493;
+            animation: floatUp 10s ease-in infinite;
+            opacity: 0;
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 2;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0, 0, 0, 0.7) 100%);
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                opacity: 0.6;
+                transform: translateX(-50%) scale(1);
+            }
+            50% { 
+                opacity: 1;
+                transform: translateX(-50%) scale(1.05);
+            }
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 
+                    0 0 10px #ffffff,
+                    0 0 30px #ff1493,
+                    0 0 60px #ff1493,
+                    0 0 90px #ff1493,
+                    0 0 120px #ff1493;
+            }
+            to {
+                text-shadow: 
+                    0 0 15px #ffffff,
+                    0 0 40px #ff1493,
+                    0 0 80px #ff1493,
+                    0 0 110px #ff1493,
+                    0 0 150px #ff1493;
+            }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.3); }
+            50% { transform: scale(1); }
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .name { font-size: 4rem; }
+            .bottom-panel { padding: 30px; }
+            .message-box { 
+                font-size: 14px; 
+                max-width: 100%;
+                padding: 25px 30px;
+            }
+            .gallery-container { 
+                right: 20px;
+                gap: 15px;
+            }
+            .gallery-item { width: 70px; height: 70px; }
+            .heart-decoration { font-size: 1.5rem; margin: 0 8px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="vignette"></div>
+    
+    <div class="cursor" id="cursor"></div>
+    
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <div class="ui-overlay">
+        <div class="top-bar">
+            <div class="date">◆ 1 October 2025 ◆</div>
+            <h1>
+                <span class="heart-decoration">♥</span>
+                Happy Girl My Girl Day
+                <span class="heart-decoration">♥</span>
+                <span class="name">Eci</span>
+            </h1>
+        </div>
+
+        <div class="bottom-panel">
+            <div class="message-box">
+                "Dalam setiap detik bersamamu, aku menemukan arti kebahagiaan yang sesungguhnya. 
+                Kamu adalah cahaya yang menerangi setiap sudut hidupku, 
+                alasan mengapa setiap hari terasa istimewa dan penuh makna."
+            </div>
+        </div>
+
+        <div class="gallery-container" id="gallery"></div>
+
+        <div class="scene-info">♥ Drag to Rotate • Scroll to Zoom ♥</div>
+    </div>
+
+    <div class="modal" id="modal">
+        <span class="close-modal" id="closeModal">×</span>
+        <div class="modal-content">
+            <img id="modalImage" src="" alt="">
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // GANTI URL GAMBAR DI SINI DENGAN FOTO PACAR ANDA
+        const photoGallery = [
+            'https://media.discordapp.net/attachments/1402634051139145822/1422965400978587659/WhatsApp_Image_2025-09-29_at_01.19.30_e8bd4046.jpg?ex=68de974d&is=68dd45cd&hm=771c8b7b958d1a4ff631d7049aeb0fd1d6dffa07271da3a60e70fcd66061d147&=&format=webp&width=1440&height=810',
+            'https://media.discordapp.net/attachments/1402634051139145822/1422965401800675499/WhatsApp_Image_2025-09-25_at_01.37.24_9a5035bf.jpg?ex=68de974d&is=68dd45cd&hm=56e8d1776c954aff2683fca6f30073f38dc9c53ee24e48c9bbc8ad67274f42c7&=&format=webp&width=455&height=810',
+            'https://media.discordapp.net/attachments/1402634051139145822/1422965402459439104/WhatsApp_Image_2025-09-11_at_23.59.19_96244c45.jpg?ex=68de974d&is=68dd45cd&hm=1b5e8dca2deb37f8278a2be84ef93e630a2a8a070b82d7d5855a304e96aa4bb9&=&format=webp&width=608&height=810',
+            'https://media.discordapp.net/attachments/1402634051139145822/1422965402937331832/WhatsApp_Image_2025-09-08_at_10.31.13_f8ce13f5.jpg?ex=68de974d&is=68dd45cd&hm=b9214a80c227e8016971b31e1fb0647ebd4704e3a5ff5e48d2970b05f6e1f6c4&=&format=webp&width=455&height=810',
+            'https://media.discordapp.net/attachments/1402634051139145822/1422965403780648970/WhatsApp_Image_2025-09-01_at_01.16.41_ded09a10.jpg?ex=68de974d&is=68dd45cd&hm=f5763961daee6a722c93c9085992978ca2064bb58977a68ed53185d08c835f1f&=&format=webp&width=455&height=810'
+        ];
+
+        // Custom cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Create floating hearts
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = '♥';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (8 + Math.random() * 4) + 's';
+                heart.style.fontSize = (20 + Math.random() * 15) + 'px';
+                container.appendChild(heart);
+
+                setTimeout(() => heart.remove(), 12000);
+            }, 1000);
+        }
+
+        // Create gallery
+        function createGallery() {
+            const gallery = document.getElementById('gallery');
+            photoGallery.forEach((url, index) => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.innerHTML = `<img src="${url}" alt="Memory ${index + 1}">`;
+                item.addEventListener('click', () => openModal(url));
+                gallery.appendChild(item);
+            });
+        }
+
+        // Modal functions
+        const modal = document.getElementById('modal');
+        const modalImage = document.getElementById('modalImage');
+        const closeModal = document.getElementById('closeModal');
+
+        function openModal(url) {
+            modalImage.src = url;
+            modal.classList.add('active');
+        }
+
+        closeModal.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+
+        // Three.js Scene
+        let scene, camera, renderer;
+        let spheres = [];
+        let hearts = [];
+        let mouse = new THREE.Vector2();
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+
+        function init() {
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x000000, 0.003);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 0, 80);
+
+            renderer = new THREE.WebGLRenderer({ 
+                canvas: document.getElementById('canvas'),
+                antialias: true,
+                alpha: true 
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(0x000000, 1);
+
+            // Dark romantic lighting
+            const ambientLight = new THREE.AmbientLight(0xff1493, 0.2);
+            scene.add(ambientLight);
+
+            const pointLight1 = new THREE.PointLight(0xff1493, 4, 150);
+            pointLight1.position.set(40, 40, 40);
+            scene.add(pointLight1);
+
+            const pointLight2 = new THREE.PointLight(0xff69b4, 3, 150);
+            pointLight2.position.set(-40, -40, 40);
+            scene.add(pointLight2);
+
+            const pointLight3 = new THREE.PointLight(0xff1493, 3, 120);
+            pointLight3.position.set(0, 50, 30);
+            scene.add(pointLight3);
+
+            createDarkRomanticGeometry();
+            createGlowParticles();
+            createFloatingHearts3D();
+
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mousedown', () => isDragging = true);
+            window.addEventListener('mouseup', () => isDragging = false);
+            window.addEventListener('wheel', onWheel);
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function createDarkRomanticGeometry() {
+            // Central glowing heart structure
+            const geometry1 = new THREE.IcosahedronGeometry(12, 1);
+            const material1 = new THREE.MeshPhongMaterial({
+                color: 0xff1493,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.2,
+                emissive: 0xff1493,
+                emissiveIntensity: 0.8
+            });
+            const mesh1 = new THREE.Mesh(geometry1, material1);
+            scene.add(mesh1);
+            scene.userData.centralMesh = mesh1;
+
+            // Glowing rings
+            const geometry2 = new THREE.TorusGeometry(22, 1, 16, 100);
+            const material2 = new THREE.MeshPhongMaterial({
+                color: 0xff1493,
+                transparent: true,
+                opacity: 0.3,
+                emissive: 0xff1493,
+                emissiveIntensity: 1
+            });
+            const torus1 = new THREE.Mesh(geometry2, material2);
+            torus1.rotation.x = Math.PI / 3;
+            scene.add(torus1);
+            scene.userData.torus1 = torus1;
+
+            const torus2 = new THREE.Mesh(geometry2, material2.clone());
+            torus2.rotation.y = Math.PI / 3;
+            scene.add(torus2);
+            scene.userData.torus2 = torus2;
+
+            // Glowing orbiting spheres
+            for (let i = 0; i < 15; i++) {
+                const size = 1 + Math.random() * 2;
+                const geometry = new THREE.SphereGeometry(size, 32, 32);
+                const material = new THREE.MeshPhongMaterial({
+                    color: 0xff1493,
+                    emissive: 0xff1493,
+                    emissiveIntensity: 1,
+                    transparent: true,
+                    opacity: 0.7,
+                    shininess: 100
+                });
+                const sphere = new THREE.Mesh(geometry, material);
+                
+                sphere.userData = {
+                    angle: (i / 15) * Math.PI * 2,
+                    radius: 28 + Math.random() * 15,
+                    speed: 0.0005 + Math.random() * 0.001,
+                    offsetY: Math.random() * 20 - 10,
+                    size: size
+                };
+                
+                spheres.push(sphere);
+                scene.add(sphere);
+            }
+        }
+
+        function createGlowParticles() {
+            const geometry = new THREE.BufferGeometry();
+            const vertices = [];
+            const colors = [];
+
+            for (let i = 0; i < 4000; i++) {
+                vertices.push(
+                    (Math.random() - 0.5) * 400,
+                    (Math.random() - 0.5) * 400,
+                    (Math.random() - 0.5) * 400
+                );
+
+                const color = new THREE.Color(0xff1493);
+                colors.push(color.r, color.g, color.b);
+            }
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 2,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+
+            const particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+            scene.userData.particles = particles;
+        }
+
+        function createFloatingHearts3D() {
+            const heartShape = new THREE.Shape();
+            heartShape.moveTo(0, 0);
+            heartShape.bezierCurveTo(0, -0.3, -0.6, -0.3, -0.6, 0);
+            heartShape.bezierCurveTo(-0.6, 0.3, 0, 0.6, 0, 1);
+            heartShape.bezierCurveTo(0, 0.6, 0.6, 0.3, 0.6, 0);
+            heartShape.bezierCurveTo(0.6, -0.3, 0, -0.3, 0, 0);
+
+            for (let i = 0; i < 25; i++) {
+                const geometry = new THREE.ExtrudeGeometry(heartShape, {
+                    depth: 0.3,
+                    bevelEnabled: true,
+                    bevelThickness: 0.1,
+                    bevelSize: 0.1,
+                    bevelSegments: 3
+                });
+                
+                const material = new THREE.MeshPhongMaterial({
+                    color: 0xff1493,
+                    emissive: 0xff1493,
+                    emissiveIntensity: 1,
+                    transparent: true,
+                    opacity: 0.5
+                });
+                
+                const heart = new THREE.Mesh(geometry, material);
+                heart.scale.set(2.5, 2.5, 2.5);
+                heart.position.set(
+                    (Math.random() - 0.5) * 120,
+                    (Math.random() - 0.5) * 120,
+                    (Math.random() - 0.5) * 120
+                );
+                heart.userData = {
+                    speedY: 0.03 + Math.random() * 0.08,
+                    speedRotation: 0.008 + Math.random() * 0.015
+                };
+                
+                hearts.push(heart);
+                scene.add(heart);
+            }
+        }
+
+        function onMouseMove(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            if (isDragging) {
+                const deltaX = event.clientX - previousMousePosition.x;
+                const deltaY = event.clientY - previousMousePosition.y;
+                scene.rotation.y += deltaX * 0.005;
+                scene.rotation.x += deltaY * 0.005;
+            }
+
+            previousMousePosition = { x: event.clientX, y: event.clientY };
+        }
+
+        function onWheel(event) {
+            camera.position.z += event.deltaY * 0.05;
+            camera.position.z = Math.max(30, Math.min(150, camera.position.z));
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = Date.now() * 0.001;
+
+            if (scene.userData.centralMesh) {
+                scene.userData.centralMesh.rotation.x += 0.002;
+                scene.userData.centralMesh.rotation.y += 0.004;
+                scene.userData.centralMesh.scale.setScalar(1 + Math.sin(time * 0.5) * 0.08);
+            }
+
+            if (scene.userData.torus1) scene.userData.torus1.rotation.z += 0.0012;
+            if (scene.userData.torus2) scene.userData.torus2.rotation.z -= 0.0012;
+
+            if (scene.userData.particles) {
+                scene.userData.particles.rotation.y += 0.0002;
+                const positions = scene.userData.particles.geometry.attributes.position.array;
+                for (let i = 1; i < positions.length; i += 3) {
+                    positions[i] += Math.sin(time + i) * 0.012;
+                }
+                scene.userData.particles.geometry.attributes.position.needsUpdate = true;
+            }
+
+            spheres.forEach(sphere => {
+                sphere.userData.angle += sphere.userData.speed;
+                sphere.position.x = Math.cos(sphere.userData.angle) * sphere.userData.radius;
+                sphere.position.z = Math.sin(sphere.userData.angle) * sphere.userData.radius;
+                sphere.position.y = sphere.userData.offsetY + Math.sin(time * 0.8 + sphere.userData.angle) * 5;
+                sphere.rotation.y += 0.01;
+                const glowIntensity = 1 + Math.sin(time * 2 + sphere.userData.angle) * 0.3;
+                sphere.material.emissiveIntensity = glowIntensity;
+                sphere.scale.setScalar(sphere.userData.size * (1 + Math.sin(time * 2 + sphere.userData.angle) * 0.1));
+            });
+
+            hearts.forEach(heart => {
+                heart.position.y += heart.userData.speedY;
+                heart.rotation.y += heart.userData.speedRotation;
+                heart.rotation.z += heart.userData.speedRotation * 0.5;
+                
+                if (heart.position.y > 60) {
+                    heart.position.y = -60;
+                }
+            });
+
+            camera.position.x += (mouse.x * 8 - camera.position.x) * 0.02;
+            camera.position.y += (-mouse.y * 8 - camera.position.y) * 0.02;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+
+        createGallery();
+        createFloatingHearts();
+        init();
+        animate();
+    </script>
+</body>
+</html>
